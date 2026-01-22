@@ -1,0 +1,32 @@
+{
+    "name": "mcp-scraper",
+    "version": "1.0.0",
+    "description": "Automated scraper for MCP servers from mcp.so",
+    "main": "src/index.js",
+    "scripts": {
+        "start": "node src/index.js",
+        "migrate": "psql -h $POSTGRESQL_SERVER -U $POSTGRESQL_USER -d mcp_scraper -f migrations/001_init_schema.sql",
+        "db:create": "psql -h $POSTGRESQL_SERVER -U $POSTGRESQL_USER -c 'CREATE DATABASE mcp_scraper;'",
+        "db:drop": "psql -h $POSTGRESQL_SERVER -U $POSTGRESQL_USER -c 'DROP DATABASE IF EXISTS mcp_scraper;'"
+    },
+    "keywords": [
+        "scraper",
+        "mcp",
+        "playwright",
+        "web-scraping",
+        "automation"
+    ],
+    "author": "",
+    "license": "MIT",
+    "dependencies": {
+        "playwright": "^1.40.0",
+        "pg": "^8.11.0",
+        "dotenv": "^16.3.0"
+    },
+    "devDependencies": {
+        "@playwright/test": "^1.40.0"
+    },
+    "engines": {
+        "node": ">=16.0.0"
+    }
+}
