@@ -70,118 +70,45 @@ An automated web scraper that collects MCP (Model Context Protocol) server data 
 
 ---
 
-## VPS Deployment Instructions
+## Server Setup Instructions
 
 ### Prerequisites
+- Docker & Docker Compose
+- Node.js 16+
 
-Your VPS setup:
-- **Host:** 195.26.250.232
-- **SSH Port:** 22122
-- **SSH User:** scott
-- **PostgreSQL:** Running in Docker container named `postgres`
-- **PostgreSQL User:** `postgres`
-- **PostgreSQL Port:** 5432
-
-### Step 1: Transfer Project to VPS
-
-```bash
-# On your local machine
-cd d:\dev-sb
-scp -P 22122 -r mcp-scraper scott@195.26.250.232:~/
-
-# SSH into VPS
-ssh -p 22122 scott@195.26.250.232
-cd ~/mcp-scraper
-```
-
-### Step 2: Install Dependencies on VPS
-
-```bash
-# Install Node.js if not already installed
-# Check: node --version (should be 16+)
-
-# Install project dependencies
-npm install
-
-# Install Playwright browsers
-npx playwright install chromium
-
-# Install system dependencies for Playwright (if needed)
-npx playwright install-deps chromium
-```
-
-### Step 3: Configure Environment
+### Step 1: Configuration
 
 ```bash
 # Create .env file from template
 cp .env.example .env
 
 # Edit .env with your credentials
+# Ensure DB_HOST=localhost (or db service name if running in docker network)
 nano .env
 ```
 
-**Required .env settings:**
-```env
-DB_HOST=localhost  # Since PostgreSQL is in Docker on same machine
-DB_USER=postgres
-DB_PASSWORD=your_actual_postgres_password
-DB_NAME=mcp_scraper
-DB_PORT=5432
+### Step 2: Database Setup
 
-BASE_URL=https://mcp.so
-SCRAPE_DELAY=1000
-MAX_RETRIES=3
-HEADLESS=true
-CONCURRENT_LIMIT=5
-```
-
-### Step 4: Create Database & Run Migration
+We use Docker Compose to manage the database.
 
 ```bash
-# Create the database
-docker exec -it postgres psql -U postgres -c "CREATE DATABASE mcp_scraper;"
-
-# Verify it was created
-docker exec -it postgres psql -U postgres -c "\l" | grep mcp_scraper
-
-# Run the migration
-docker exec -i postgres psql -U postgres -d mcp_scraper < migrations/001_init_schema.sql
-
-# Verify tables were created
-docker exec -it postgres psql -U postgres -d mcp_scraper -c "\dt"
+# Start database and run migrations
+./setup-db.sh
 ```
 
-**Expected output:**
-```
-             List of relations
- Schema |        Name        | Type  |  Owner   
---------+--------------------+-------+----------
- public | categories         | table | postgres
- public | server_categories  | table | postgres
- public | server_tags        | table | postgres
- public | servers            | table | postgres
- public | tags               | table | postgres
- public | tools              | table | postgres
-```
+**What this does:**
+1. Starts PostgreSQL container (defined in `docker-compose.yml`)
+2. Waits for readiness
+3. Runs `migrations/001_init_schema.sql`
 
-### Step 5: Test Database Connection
+### Step 3: Verify Setup
 
 ```bash
-# Test the connection
+# Check running containers
+docker compose ps
+
+# Test application connection
 node test-connection.js
-```
-
-**Expected output:**
-```
-Attempting connection...
-Host: localhost
-User: postgres
-Port: 5432
-
-✓ Connection successful!
-
-PostgreSQL version:
-PostgreSQL 16.x ...
 ```
 
 ### Step 6: Run First Test Scrape

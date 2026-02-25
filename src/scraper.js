@@ -36,7 +36,7 @@ class Scraper {
 
         try {
             console.log(`Navigating to: ${url}`);
-            await page.goto(url, { waitUntil: 'networkidle', timeout: 30000 });
+            await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 30000 });
 
             // Wait for server cards to load
             await page.waitForSelector('a[href^="/server/"]', { timeout: 10000 });
@@ -49,10 +49,10 @@ class Scraper {
             // Deduplicate
             const uniqueLinks = [...new Set(links)];
 
-            console.log(`✓ Found ${uniqueLinks.length} servers`);
+            console.log(`✓ Found ${uniqueLinks.length} servers (Limiting to 5 for test)`);
             await page.close();
 
-            return uniqueLinks;
+            return uniqueLinks.slice(0, 5);
         } catch (error) {
             console.error('Failed to fetch server URLs:', error.message);
             await page.close();
@@ -67,7 +67,7 @@ class Scraper {
         const page = await this.context.newPage();
 
         try {
-            await page.goto(url, { waitUntil: 'networkidle', timeout: 30000 });
+            await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 30000 });
 
             // Extract basic info
             const name = await this._extractText(page, 'h1');
